@@ -1,0 +1,5 @@
+[
+  {"project":"quarry","revision":"r2","source":"run-9/quoted-row","topic":"quoted-row","value":"passed"},
+  {"project":"quarry","revision":"r2","source":"guide.md:6-6","topic":"batch-size","value":"9000"},
+  {"project":"quarry","revision":"r2","source":"export.go:34-34","topic":"caller","value":"publishShard calls quoteField"}
+]
