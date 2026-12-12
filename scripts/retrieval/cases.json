@@ -1,0 +1,66 @@
+{
+  "atlas": {
+    "split": "development",
+    "revision": "r4",
+    "allowed": ["ops", "exports", "queues"],
+    "documents": {
+      "r3": {"ops": ["Old retry rules", "Import workers wait 18 minutes before retrying."]},
+      "r4": {
+        "ops": [
+          "Import workers record every retry in the operator journal.",
+          "After a timeout, import workers wait 6 minutes before retrying.",
+          "A validation error ends the job immediately."
+        ],
+        "queues": [
+          "The import queue accepts 12 waiting jobs per customer.",
+          "The export queue accepts 9 waiting jobs per customer."
+        ],
+        "exports": [
+          "After a timeout, export workers wait 2 minutes before retrying.",
+          "The export archive expires after 72 hours."
+        ],
+        "private": ["The import journal retention is 30 days."]
+      }
+    },
+    "queries": {
+      "a1": "How long do import workers wait before retrying after a timeout?",
+      "a2": "What is the delay until another attempt for a timed out import?",
+      "a3": "How many waiting jobs can one customer have in the import queue?",
+      "a4": "When does the export archive expire?",
+      "a5": "How many days is the import journal kept?",
+      "a6": "Which currencies support invoice reconciliation?"
+    }
+  },
+  "brio": {
+    "split": "heldout",
+    "revision": "r2",
+    "allowed": ["ops", "access", "builds"],
+    "documents": {
+      "r1": {"ops": ["The build log is purged after 5 days."]},
+      "r2": {
+        "ops": [
+          "Operators can download a build log from the activity view.",
+          "The build log is purged after 21 days.",
+          "The audit log is purged after 90 days."
+        ],
+        "access": [
+          "An invitation link expires after 48 hours.",
+          "A password reset link expires after 20 minutes."
+        ],
+        "builds": [
+          "The preview build accepts a bundle of at most 14 MiB.",
+          "The release build accepts a bundle of at most 60 MiB."
+        ],
+        "private": ["Only a release lead can download an audit log."]
+      }
+    },
+    "queries": {
+      "b1": "After how many days is a build log purged?",
+      "b2": "How long can I still see the output from a compilation?",
+      "b3": "What is the maximum bundle size for a preview build?",
+      "b4": "How soon does an invitation link expire?",
+      "b5": "Who can download the audit log?",
+      "b6": "Which warehouses stock replacement parts?"
+    }
+  }
+}

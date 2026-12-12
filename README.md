@@ -88,6 +88,11 @@ first word is not a label. That word is lower-cased with punctuation removed, so
 durations and token totals include all statuses. Per-label counts and accuracy show where
 each model loses; items per second uses elapsed wall time, not summed parallel durations.
 
+## Checking passage retrieval offline
+
+The [retrieval fixture](docs/retrieval.md) compares ranked passages against exact evidence
+before an agent sees them. It runs locally with Python 3 and SQLite FTS5.
+
 ## Adding a suite
 
 1. Put what the task needs under `fixtures/<name>/` and commit it. A check the agent should
