@@ -8,6 +8,8 @@ All notable changes to this project are documented in this file. The format foll
 ### Added
 
 - golden: a grounded suite that measures whether answers come from the documents given: each answer quotes its source word for word, and a question the documents do not answer must be answered as such
+- [Replay passage retrieval offline](docs/retrieval.md) to check whether the ranked passages include the exact line that answers a question (#109).
+- [Grade a project brief offline](docs/brief.md) to spot stale citations, conflicting evidence and claims that reverse a check's outcome, with or without a code index (#110).
 
 Changes merged since v0.1.0, before this file was kept, are in [the comparison](https://github.com/cristiangirlea/hrn-evals/compare/v0.1.0...main).
 
