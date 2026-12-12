@@ -54,11 +54,13 @@ The spec format, the judge and `hrn eval diff` are documented in the harness REA
 
 CI (`.github/workflows/ci.yml`, GitHub's hosted runners: the repository is public, so never the
 owner's runners) runs the offline checks below and never an eval: the agents need logged-in CLIs,
-and only the owner starts evals, locally. Before a PR, run the same (Go 1.26, Git Bash, Node.js):
+and only the owner starts evals, locally. Before a PR, run the same (Go 1.26, Git Bash, Node.js
+and Python 3 with SQLite FTS5):
 
 ```bash
 go build ./... && go vet ./...
 go test -count=1 ./scripts/
+python -B -m unittest discover -s scripts/retrieval
 bash -n scripts/run-all.sh
 bash -n scripts/stream-eval.sh
 bash -n scripts/where-it-loses.sh

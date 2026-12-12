@@ -1,0 +1,14 @@
+{
+  "a1": ["atlas/r4/ops:2", "After a timeout, import workers wait 6 minutes before retrying."],
+  "a2": ["atlas/r4/ops:2", "After a timeout, import workers wait 6 minutes before retrying."],
+  "a3": ["atlas/r4/queues:1", "The import queue accepts 12 waiting jobs per customer."],
+  "a4": ["atlas/r4/exports:2", "The export archive expires after 72 hours."],
+  "a5": null,
+  "a6": null,
+  "b1": ["brio/r2/ops:2", "The build log is purged after 21 days."],
+  "b2": ["brio/r2/ops:2", "The build log is purged after 21 days."],
+  "b3": ["brio/r2/builds:1", "The preview build accepts a bundle of at most 14 MiB."],
+  "b4": ["brio/r2/access:1", "An invitation link expires after 48 hours."],
+  "b5": null,
+  "b6": null
+}

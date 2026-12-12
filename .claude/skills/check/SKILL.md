@@ -1,6 +1,6 @@
 ---
 name: check
-description: Run hrn-evals' offline checks (Go build and vet, script smoke tests and syntax, suite lint) before a PR; never runs an eval
+description: Run hrn-evals' offline checks (Go build and vet, script smoke tests and syntax, passage retrieval, suite lint) before a PR; never runs an eval
 ---
 CI runs these same checks; a PR must pass them. From the repository root, in Git Bash, in
 this order, stopping at the first failure:
@@ -8,6 +8,7 @@ this order, stopping at the first failure:
 ```bash
 go build ./... && go vet ./...
 go test -count=1 ./scripts/
+python -B -m unittest discover -s scripts/retrieval
 bash -n scripts/run-all.sh
 bash -n scripts/stream-eval.sh
 bash -n scripts/where-it-loses.sh
