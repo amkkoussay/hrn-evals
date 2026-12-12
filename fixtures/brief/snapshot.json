@@ -1,0 +1,8 @@
+[
+  {"project":"kiln","revision":"r1","source":"run-8/quoted-row","topic":"quoted-row","value":"passed"},
+  {"project":"kiln","revision":"r1","source":"guide.md:6-6","topic":"batch-size","value":"10"},
+  {"project":"kiln","revision":"r2","source":"run-9/verify-change","topic":"change","value":"CSV export now streams batches"},
+  {"project":"kiln","revision":"r2","source":"run-9/quoted-row","topic":"quoted-row","value":"failed"},
+  {"project":"kiln","revision":"r2","source":"guide.md:5-5","topic":"format","value":"CSV"},
+  {"project":"kiln","revision":"r2","source":"guide.md:6-6","topic":"batch-size","value":"50"}
+]

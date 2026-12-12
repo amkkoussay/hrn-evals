@@ -63,6 +63,12 @@ hrn sends `ANTHROPIC_API_KEY` in place of the token whenever it is set, so the c
 it: a real key would otherwise go to the local server, and the stand-in token is enough for one
 that checks none.
 
+## Project brief
+
+The [offline brief check](docs/brief.md) grades a fictional project's status,
+failure and proposed next step against cited evidence, with or without a code
+index. Run `go test -count=1 -run '^TestBrief' ./scripts/` to replay the cases.
+
 ## Text stream comparison
 
 `scripts/stream-eval.sh` compares classification of the same 40 synthetic support messages
