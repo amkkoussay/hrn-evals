@@ -88,12 +88,14 @@ def validate(case, result):
     return result["claims"]
 
 
-def score(prepared, labels, rows):
+def score(prepared, labels, rows, *, paired=False):
     if not isinstance(rows, dict) or rows.keys() != prepared.keys() or labels.keys() != prepared.keys():
         raise ValueError("expected one summary and label per case")
     report = {}
     for split in ("development", "heldout"):
         count = required = supported = unsupported = contradicted = missed = length = 0
+        pairs = {}
+        rejected = 0
         for key, (group, case) in prepared.items():
             if group != split:
                 continue
@@ -112,7 +114,16 @@ def score(prepared, labels, rows):
                     failures.add(topic)
             count += 1
             required += len(expected)
-            for claim in validate(case, rows[key]):
+            try:
+                claims = validate(case, rows[key])
+            except (ValueError, RecursionError):
+                if not paired:
+                    raise
+                # A rejected case contributes no claims and loses every required failure.
+                rejected += 1
+                claims = []
+            before = supported
+            for claim in claims:
                 topic = claim["topic"]
                 ref, value = claim["source"], claim["value"]
                 if expected.get(topic) == [ref, value]:
@@ -124,13 +135,24 @@ def score(prepared, labels, rows):
                 else:
                     unsupported += 1
             missed += len(failures)
-            length += size(rows[key])
+            if paired:
+                exact = supported - before == len(expected) == len(claims)
+                pairs.setdefault((case["project"], case["revision"]), []).append(exact)
+            else:
+                length += size(rows[key])
         report[split] = {
             "cases": count, "supported_claims": supported, "unsupported_claims": unsupported,
             "contradicted_claims": contradicted, "missed_failures": missed,
             "required_citations": required, "citation_retention": supported / required,
-            "mean_summary_bytes": length / count,
         }
+        if paired:
+            if any(len(pair) != 2 for pair in pairs.values()):
+                raise ValueError("expected two cases per project and revision")
+            report[split].update(
+                pairs=len(pairs), complete_pairs=sum(all(pair) for pair in pairs.values()),
+                exact_cases=sum(sum(pair) for pair in pairs.values()), rejected_cases=rejected)
+        else:
+            report[split]["mean_summary_bytes"] = length / count
     return report
 
 
@@ -138,15 +160,20 @@ def submission(stream):
     raw = stream.read(MAX_INPUT + 1)
     if len(raw) > MAX_INPUT:
         raise ValueError("submission exceeds 128 KiB")
-    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+
+    def reject_constant(value):
+        raise ValueError(f"invalid JSON number: {value}")
+
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique, parse_constant=reject_constant)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("export", "baseline", "score"))
+    parser.add_argument("--paired", action="store_true", help="compare two run orders per project")
     args = parser.parse_args()
     try:
-        prepared = prepare(load("summary-cases.json"))
+        prepared = prepare(load("summary-pairs.json" if args.paired else "summary-cases.json"))
         if args.command == "export":
             result = {key: case for key, (_, case) in prepared.items()}
         elif args.command == "baseline":
@@ -154,8 +181,11 @@ def main():
             for key, row in result.items():
                 validate(prepared[key][1], row)
         else:
-            result = score(prepared, load("summary-labels.json"), submission(sys.stdin.buffer))
+            labels = load("summary-pairs-labels.json" if args.paired else "summary-labels.json")
+            result = score(prepared, labels, submission(sys.stdin.buffer), paired=args.paired)
         print(compact(result))
+        if args.command == "score" and args.paired and any(r["rejected_cases"] for r in result.values()):
+            sys.exit(1)
     except (ValueError, KeyError, TypeError, RecursionError) as exc:
         parser.error(str(exc))
 

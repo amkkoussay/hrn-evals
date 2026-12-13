@@ -1,0 +1,36 @@
+{
+  "a1": {
+    "tests": ["violet/tests", "failed"],
+    "change": ["index/change", "Depth readings use metres."]
+  },
+  "a2": {
+    "tests": ["amber/tests", "passed"],
+    "change": ["index/change", "Depth readings use metres."]
+  },
+  "b1": {
+    "print": ["run-3/print", "passed"],
+    "change": ["run-8/change", "Booklets keep blank covers."]
+  },
+  "b2": {
+    "print": ["run-19/print", "failed"],
+    "change": ["run-8/change", "Booklets keep blank covers."]
+  },
+  "c1": {
+    "deploy": ["east/deploy", "unresolved"],
+    "change": ["start/change", "Night mode follows local time."]
+  },
+  "c2": {
+    "deploy": ["west/deploy", "passed"],
+    "change": ["start/change", "Night mode follows local time."]
+  },
+  "d1": {
+    "units": ["sample-1/units", "failed"],
+    "meter": ["sample-1/meter", "passed"],
+    "change": ["before/change", "Graphs include the night rate."]
+  },
+  "d2": {
+    "units": ["sample-6/units", "passed"],
+    "meter": ["sample-6/meter", "failed"],
+    "change": ["before/change", "Graphs include the night rate."]
+  }
+}
