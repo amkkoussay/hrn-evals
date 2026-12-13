@@ -11,6 +11,11 @@ All notable changes to this project are documented in this file. The format foll
 - [Replay passage retrieval offline](docs/retrieval.md) to check whether the ranked passages include the exact line that answers a question (#109).
 - [Grade a project brief offline](docs/brief.md) to spot stale citations, conflicting evidence and claims that reverse a check's outcome, with or without a code index (#110).
 - Compare [local bridge embeddings with FTS5](docs/retrieval.md#replay-local-bridge-embeddings) on the frozen passage questions ([#114](https://github.com/cristiangirlea/hrn-evals/pull/114)).
+- [Replay passage retrieval on six projects](docs/retrieval-projects.md) with 48 questions, including cases where a guide lacks the requested fact ([#119](https://github.com/cristiangirlea/hrn-evals/pull/119)).
+- [Compare scoped knowledge search and reciprocal rank fusion](docs/retrieval-fusion.md) with the same passage limits ([#120](https://github.com/cristiangirlea/hrn-evals/pull/120)).
+- [Replay saved encoder vectors](docs/retrieval-encoder.md) on either passage dataset and check for changed inputs and collapsed representations ([#123](https://github.com/cristiangirlea/hrn-evals/pull/123)).
+- [Score short run summaries](docs/run-summary.md) for missing failures, contradicted outcomes and exact citations ([#125](https://github.com/cristiangirlea/hrn-evals/pull/125)).
+- [Compare next-file predictions](docs/next-files.md) with on-demand reads and recent file frequency on synthetic tasks ([#126](https://github.com/cristiangirlea/hrn-evals/pull/126)).
 
 Changes merged since v0.1.0, before this file was kept, are in [the comparison](https://github.com/cristiangirlea/hrn-evals/compare/v0.1.0...main).
 
