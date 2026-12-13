@@ -1,0 +1,36 @@
+{
+  "d1": {
+    "change": ["run-2/change", "Return bins are grouped by branch."],
+    "tests": ["run-2/tests", "passed"]
+  },
+  "d2": {
+    "change": ["run-2/change", "Gallery links expire on revocation."],
+    "tests": ["run-2/tests", "failed"],
+    "lint": ["run-2/lint", "passed"]
+  },
+  "d3": {
+    "change": ["run-3/change", "Reservation messages show local time."],
+    "integration": ["run-3/integration", "unresolved"]
+  },
+  "d4": {
+    "tests": ["run-4/tests", "passed"]
+  },
+  "h1": {
+    "change": ["run-2/change", "Cargo moves keep the shed number."],
+    "tests": ["run-2/tests", "failed"]
+  },
+  "h2": {
+    "change": ["run-2/change", "Tile quantities round up."],
+    "tests": ["run-2/tests", "passed"],
+    "export": ["run-2/export", "passed"]
+  },
+  "h3": {
+    "change": ["run-8/change", "Tray counts include replanted seedlings."],
+    "tests": ["run-8/tests", "passed"],
+    "sensors": ["run-8/sensors", "unresolved"]
+  },
+  "h4": {
+    "tests": ["run-6/tests", "failed"],
+    "archive": ["run-6/archive", "failed"]
+  }
+}

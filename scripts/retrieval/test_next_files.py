@@ -39,6 +39,25 @@ class NextFilesTest(unittest.TestCase):
             for ref in case["files"]:
                 self.assertTrue(ref.startswith(f"{case['project']}/{case['revision']}/"))
 
+    def test_export_matches_visible_inputs_without_future_evidence(self):
+        exported = json.loads(run("export").stdout)
+        self.assertEqual(exported.keys(), self.labels.keys())
+        for project, snapshot in self.spec.items():
+            for key, task in snapshot["tasks"].items():
+                row = exported[key]
+                self.assertEqual(row["task"], task["task"])
+                self.assertTrue(row["task"].strip())
+                self.assertEqual((row["project"], row["revision"]), (project, snapshot["revision"]))
+                expected = {f"{project}/{snapshot['revision']}/{name}": description
+                            for name, description in snapshot["files"].items()
+                            if name in task["allowed"]}
+                self.assertEqual(row["files"], expected)
+        visible = json.dumps(exported)
+        for label in self.labels.values():
+            self.assertNotIn(label["outcome"], visible)
+            for reason in label["useful"].values():
+                self.assertNotIn(reason, visible)
+
     def test_only_prior_reads_and_no_labels(self):
         task = self.spec["press"]["tasks"]["t07"]
         task["reads"].extend([[7, "press/r3/ink.py"], [8, "press/r3/trim.py"]])
@@ -49,6 +68,12 @@ class NextFilesTest(unittest.TestCase):
                     patch.object(sys, "argv", ["next_files.py", command]), patch("builtins.print"):
                 replay.main()
                 load.assert_called_once_with("next-files.json")
+
+    def test_invalid_label_documents(self):
+        for malformed in (None, []):
+            self.labels = malformed
+            with self.subTest(malformed=malformed), self.assertRaises(ValueError):
+                self.score()
 
     def test_invalid_fixtures(self):
         self.spec["pond"]["tasks"]["t01"] = self.spec["pond"]["tasks"]["t04"]

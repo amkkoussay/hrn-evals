@@ -51,7 +51,8 @@ def ranking(key, case, row):
 
 
 def score(cases, splits, labels, rows):
-    if not isinstance(rows, dict) or rows.keys() != cases.keys() or labels.keys() != cases.keys():
+    if (not isinstance(rows, dict) or not isinstance(labels, dict)
+            or rows.keys() != cases.keys() or labels.keys() != cases.keys()):
         raise ValueError("expected one ranking and one label per task")
     report = {}
     for split in SPLITS:
