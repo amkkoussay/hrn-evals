@@ -48,6 +48,9 @@ missed the compilation paraphrase and returned related text for a question about
 can download the audit log. Neither the speed of a model nor the quality of its final
 answers is measured here. No performance comparison is claimed.
 
+For other encoders, [replay saved vectors](retrieval-encoder.md) against the same export
+and check for collapsed representations before scoring.
+
 ## Replay local bridge embeddings
 
 The opt-in replay reads the scoped export on stdin and submits one batch per question to
