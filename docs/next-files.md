@@ -76,3 +76,60 @@ example, the frequency entry for `t07` is
 Pipe the complete object to `python -B scripts/retrieval/next_files.py score`.
 The same interface can compare saved rankings from a graph, embeddings or a
 learned predictor. None of those methods ran here.
+
+## Replay saved vectors
+
+Use the [saved encoder format](retrieval-encoder.md) with one change to each
+row. Keep `query` for the vector representing the request or predicted next
+context. Replace `passages` with `files`, keyed by every permitted file ID.
+Use the same encoder metadata and fixed width throughout. For each binding,
+`case` is the **full task from the export**, including the task text, project,
+revision, visible history in order and all permitted file descriptions.
+Pass null as the query reference and the full file ID for a file. Bind when
+encoding. Rebinding old vectors after a change would defeat this check.
+
+Here is a pipeline check from the checkout root in Bash. The example uses
+digest bytes as toy vectors, so its score has no predictive meaning. To
+compare a model, use its saved vectors and matching metadata instead.
+Choose the inclusive cosine floor and a budget of one to three files
+(default three) before seeing held-out results.
+
+```sh
+python -B scripts/retrieval/next_files.py export | python -B -c '
+import hashlib, json, sys
+
+sys.path.insert(0, "scripts/retrieval")
+import encoder, replay
+
+meta = {"name": "example", "revision": "v1", "dimensions": 8,
+        "pooling": "none", "preprocessing": "first eight SHA-256 bytes"}
+
+def vector(text):
+    return list(hashlib.sha256(text.encode("utf-8")).digest()[:8])
+
+rows = {}
+for key, case in json.load(sys.stdin, object_pairs_hook=replay.unique).items():
+    rows[key] = {
+        "query": encoder.bind(meta, key, case, None, vector(case["task"])),
+        "files": {ref: encoder.bind(meta, key, case, ref, vector(text))
+                  for ref, text in case["files"].items()},
+    }
+print(json.dumps({"format": encoder.FORMAT, "encoder": meta, "rows": rows}))
+' | python -B scripts/retrieval/encoder.py --dataset next-files --min-cosine 0.7 --budget 1 --rankings-only | python -B scripts/retrieval/next_files.py score
+```
+
+For a saved exchange on standard input, inspect the full report first.
+
+```sh
+python -B scripts/retrieval/encoder.py --dataset next-files --min-cosine 0.7 --budget 1 < exchange.json
+```
+
+The report includes the budget, encoder, floor and scoped rankings. A cosine
+tie is broken by ascending file ID. `query_spread` compares requests within
+each project. `file_spread` compares all eligible files for each task before
+filtering. Each spread is the largest pairwise cosine distance at twelve
+decimal places. Null means fewer than two vectors and insufficient evidence
+to assess diversity. Zero means collapse. Any zero sets `collapsed` and makes
+`--rankings-only` fail without emitting predictions. The full report still
+shows the rankings for diagnosis. Only `next_files.py score` reads future
+evidence.
