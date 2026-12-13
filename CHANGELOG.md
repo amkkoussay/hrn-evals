@@ -16,6 +16,7 @@ All notable changes to this project are documented in this file. The format foll
 - [Replay saved encoder vectors](docs/retrieval-encoder.md) on either passage dataset and check for changed inputs and collapsed representations ([#123](https://github.com/cristiangirlea/hrn-evals/pull/123)).
 - [Score short run summaries](docs/run-summary.md) for missing failures, contradicted outcomes and exact citations ([#125](https://github.com/cristiangirlea/hrn-evals/pull/125)).
 - [Compare next-file predictions](docs/next-files.md) with on-demand reads and recent file frequency on synthetic tasks ([#126](https://github.com/cristiangirlea/hrn-evals/pull/126)).
+- [Replay saved encoder vectors on next-file tasks](docs/next-files.md#replay-saved-vectors) with a budget of one to three files and checks for stale history and collapsed vectors (#130).
 
 Changes merged since v0.1.0, before this file was kept, are in [the comparison](https://github.com/cristiangirlea/hrn-evals/compare/v0.1.0...main).
 
