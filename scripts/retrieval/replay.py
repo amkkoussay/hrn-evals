@@ -111,9 +111,15 @@ def score(spec, inputs, labels, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["export", "fts5", "score"])
+    parser.add_argument("--dataset", choices=["original", "projects"], default="original",
+                        help="select the same fixture for export, retrieval and scoring")
     args = parser.parse_args()
+    cases, labels = {
+        "original": ("cases.json", "labels.json"),
+        "projects": ("projects.json", "projects-labels.json"),
+    }[args.dataset]
     try:
-        spec = load("cases.json")
+        spec = load(cases)
         inputs = prepare(spec)
         if args.command == "export":
             result = inputs
@@ -121,7 +127,7 @@ def main():
             result = {key: rank(**case) for key, case in inputs.items()}
         else:
             rows = json.load(sys.stdin, object_pairs_hook=unique)
-            result = score(spec, inputs, load("labels.json"), rows)
+            result = score(spec, inputs, load(labels), rows)
     except (ValueError, KeyError, TypeError, AttributeError, sqlite3.Error) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2, sort_keys=True))
