@@ -42,22 +42,22 @@ def bridge_embedder(backend, model_dir):
     return embed
 
 
-def unit_vectors(vectors, count):
+def unit_vectors(vectors, count, dimensions=DIMENSIONS, source="bridge"):
     if not isinstance(vectors, list) or len(vectors) != count:
-        raise ValueError("bridge returned the wrong number of vectors")
+        raise ValueError(f"{source} returned the wrong number of vectors")
     normalized = []
     for vector in vectors:
-        if not isinstance(vector, list) or len(vector) != DIMENSIONS:
-            raise ValueError("bridge returned a vector with the wrong dimensions")
+        if not isinstance(vector, list) or len(vector) != dimensions:
+            raise ValueError(f"{source} returned a vector with the wrong dimensions")
         try:
             finite = all(type(value) in (int, float) and math.isfinite(value) for value in vector)
         except OverflowError:
             finite = False
         if not finite:
-            raise ValueError("bridge returned a non-finite or non-numeric component")
+            raise ValueError(f"{source} returned a non-finite or non-numeric component")
         scale = max(map(abs, vector))
         if not scale:
-            raise ValueError("bridge returned a zero vector")
+            raise ValueError(f"{source} returned a zero vector")
         # Scale first so large or tiny finite components can be normalized safely.
         scaled = [value / scale for value in vector]
         norm = math.hypot(*scaled)
@@ -69,10 +69,19 @@ def rank(query, passages, embed, minimum):
     if not query.strip() or not passages:
         return []
     ids = sorted(passages)
-    query_vector, *passage_vectors = unit_vectors(embed([query, *(passages[i] for i in ids)]), len(ids) + 1)
+    vectors = unit_vectors(embed([query, *(passages[i] for i in ids)]), len(ids) + 1)
+    return rank_units(ids, vectors, minimum)
+
+
+def cosine(a, b):
+    return round(math.fsum(x * y for x, y in zip(a, b)), 12)
+
+
+def rank_units(ids, vectors, minimum):
+    query_vector, *passage_vectors = vectors
     scored = []
     for ref, vector in zip(ids, passage_vectors):
-        similarity = round(math.fsum(a * b for a, b in zip(query_vector, vector)), 12)
+        similarity = cosine(query_vector, vector)
         if similarity >= minimum:
             scored.append((-similarity, ref))
     return [ref for _, ref in sorted(scored)[:K]]
