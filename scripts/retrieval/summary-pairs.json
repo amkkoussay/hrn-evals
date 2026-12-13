@@ -1,0 +1,92 @@
+{
+  "development": [
+    {
+      "id": "a1",
+      "project": "rivulet",
+      "revision": "r4",
+      "events": [
+        {"project":"rivulet","revision":"r4","source":"amber/tests","topic":"tests","value":"passed"},
+        {"project":"rivulet","revision":"r4","source":"index/change","topic":"change","value":"Depth readings use metres."},
+        {"project":"rivulet","revision":"r4","source":"violet/tests","topic":"tests","value":"failed"}
+      ]
+    },
+    {
+      "id": "a2",
+      "project": "rivulet",
+      "revision": "r4",
+      "events": [
+        {"project":"rivulet","revision":"r4","source":"violet/tests","topic":"tests","value":"failed"},
+        {"project":"rivulet","revision":"r4","source":"index/change","topic":"change","value":"Depth readings use metres."},
+        {"project":"rivulet","revision":"r4","source":"amber/tests","topic":"tests","value":"passed"}
+      ]
+    }
+  ],
+  "heldout": [
+    {
+      "id": "b1",
+      "project": "folio",
+      "revision": "r9",
+      "events": [
+        {"project":"folio","revision":"r9","source":"run-19/print","topic":"print","value":"failed"},
+        {"project":"folio","revision":"r9","source":"run-8/change","topic":"change","value":"Booklets keep blank covers."},
+        {"project":"folio","revision":"r9","source":"run-3/print","topic":"print","value":"passed"},
+        {"project":"folio","revision":"r9","source":"run-1/log","topic":"note","value":"The printer started normally."}
+      ]
+    },
+    {
+      "id": "b2",
+      "project": "folio",
+      "revision": "r9",
+      "events": [
+        {"project":"folio","revision":"r9","source":"run-3/print","topic":"print","value":"passed"},
+        {"project":"folio","revision":"r9","source":"run-8/change","topic":"change","value":"Booklets keep blank covers."},
+        {"project":"folio","revision":"r9","source":"run-19/print","topic":"print","value":"failed"},
+        {"project":"folio","revision":"r9","source":"run-1/log","topic":"note","value":"The printer started normally."}
+      ]
+    },
+    {
+      "id": "c1",
+      "project": "orbit",
+      "revision": "r1",
+      "events": [
+        {"project":"orbit","revision":"r1","source":"west/deploy","topic":"deploy","value":"passed"},
+        {"project":"orbit","revision":"r1","source":"start/change","topic":"change","value":"Night mode follows local time."},
+        {"project":"orbit","revision":"r1","source":"east/deploy","topic":"deploy","value":null}
+      ]
+    },
+    {
+      "id": "c2",
+      "project": "orbit",
+      "revision": "r1",
+      "events": [
+        {"project":"orbit","revision":"r1","source":"east/deploy","topic":"deploy","value":null},
+        {"project":"orbit","revision":"r1","source":"start/change","topic":"change","value":"Night mode follows local time."},
+        {"project":"orbit","revision":"r1","source":"west/deploy","topic":"deploy","value":"passed"}
+      ]
+    },
+    {
+      "id": "d1",
+      "project": "kilowatt",
+      "revision": "r6",
+      "events": [
+        {"project":"kilowatt","revision":"r6","source":"sample-6/units","topic":"units","value":"passed"},
+        {"project":"kilowatt","revision":"r6","source":"sample-6/meter","topic":"meter","value":"failed"},
+        {"project":"kilowatt","revision":"r6","source":"before/change","topic":"change","value":"Graphs include the night rate."},
+        {"project":"kilowatt","revision":"r6","source":"sample-1/units","topic":"units","value":"failed"},
+        {"project":"kilowatt","revision":"r6","source":"sample-1/meter","topic":"meter","value":"passed"}
+      ]
+    },
+    {
+      "id": "d2",
+      "project": "kilowatt",
+      "revision": "r6",
+      "events": [
+        {"project":"kilowatt","revision":"r6","source":"sample-1/units","topic":"units","value":"failed"},
+        {"project":"kilowatt","revision":"r6","source":"sample-1/meter","topic":"meter","value":"passed"},
+        {"project":"kilowatt","revision":"r6","source":"before/change","topic":"change","value":"Graphs include the night rate."},
+        {"project":"kilowatt","revision":"r6","source":"sample-6/units","topic":"units","value":"passed"},
+        {"project":"kilowatt","revision":"r6","source":"sample-6/meter","topic":"meter","value":"failed"}
+      ]
+    }
+  ]
+}
