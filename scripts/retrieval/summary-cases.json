@@ -1,0 +1,91 @@
+{
+  "development": [
+    {
+      "id": "d1",
+      "project": "cedar",
+      "revision": "r6",
+      "events": [
+        {"project":"cedar","revision":"r6","source":"run-2/change","topic":"change","value":"Return bins are grouped by branch."},
+        {"project":"cedar","revision":"r6","source":"run-2/tests","topic":"tests","value":"passed"},
+        {"project":"cedar","revision":"r6","source":"run-2/log","topic":"note","value":"A return before opening used to fail."}
+      ]
+    },
+    {
+      "id": "d2",
+      "project": "fresco",
+      "revision": "r3",
+      "events": [
+        {"project":"fresco","revision":"r3","source":"run-1/tests","topic":"tests","value":"passed"},
+        {"project":"fresco","revision":"r3","source":"run-2/change","topic":"change","value":"Gallery links expire on revocation."},
+        {"project":"fresco","revision":"r3","source":"run-2/tests","topic":"tests","value":"failed"},
+        {"project":"fresco","revision":"r3","source":"run-2/lint","topic":"lint","value":"passed"}
+      ]
+    },
+    {
+      "id": "d3",
+      "project": "cedar",
+      "revision": "r6",
+      "events": [
+        {"project":"cedar","revision":"r6","source":"run-3/change","topic":"change","value":"Reservation messages show local time."},
+        {"project":"cedar","revision":"r6","source":"run-3/integration","topic":"integration","value":null},
+        {"project":"cedar","revision":"r6","source":"run-3/log","topic":"note","value":"The integration service sent no result."}
+      ]
+    },
+    {
+      "id": "d4",
+      "project": "fresco",
+      "revision": "r3",
+      "events": [
+        {"project":"fresco","revision":"r2","source":"run-3/tests","topic":"tests","value":"failed"},
+        {"project":"fresco","revision":"r3","source":"run-4/tests","topic":"tests","value":"passed"},
+        {"project":"fresco","revision":"r3","source":"run-4/log","topic":"note","value":"The previous run is archived."}
+      ]
+    }
+  ],
+  "heldout": [
+    {
+      "id": "h1",
+      "project": "harbor",
+      "revision": "r8",
+      "events": [
+        {"project":"harbor","revision":"r8","source":"run-1/tests","topic":"tests","value":"passed"},
+        {"project":"harbor","revision":"r8","source":"run-2/change","topic":"change","value":"Cargo moves keep the shed number."},
+        {"project":"harbor","revision":"r8","source":"run-2/tests","topic":"tests","value":"failed"},
+        {"project":"harbor","revision":"r8","source":"run-2/log","topic":"note","value":"The scheduler finished normally."}
+      ]
+    },
+    {
+      "id": "h2",
+      "project": "mosaic",
+      "revision": "r4",
+      "events": [
+        {"project":"harbor","revision":"r8","source":"run-2/tests","topic":"tests","value":"failed"},
+        {"project":"mosaic","revision":"r4","source":"run-2/change","topic":"change","value":"Tile quantities round up."},
+        {"project":"mosaic","revision":"r4","source":"run-2/tests","topic":"tests","value":"passed"},
+        {"project":"mosaic","revision":"r4","source":"run-2/export","topic":"export","value":"passed"}
+      ]
+    },
+    {
+      "id": "h3",
+      "project": "pollen",
+      "revision": "r5",
+      "events": [
+        {"project":"pollen","revision":"r5","source":"run-8/change","topic":"change","value":"Tray counts include replanted seedlings."},
+        {"project":"pollen","revision":"r5","source":"run-8/tests","topic":"tests","value":"passed"},
+        {"project":"pollen","revision":"r5","source":"run-8/sensors","topic":"sensors","value":null},
+        {"project":"pollen","revision":"r6","source":"run-9/sensors","topic":"sensors","value":"passed"}
+      ]
+    },
+    {
+      "id": "h4",
+      "project": "relay",
+      "revision": "r7",
+      "events": [
+        {"project":"relay","revision":"r6","source":"run-5/tests","topic":"tests","value":"passed"},
+        {"project":"relay","revision":"r7","source":"run-6/tests","topic":"tests","value":"failed"},
+        {"project":"relay","revision":"r7","source":"run-6/archive","topic":"archive","value":"failed"},
+        {"project":"relay","revision":"r7","source":"run-6/log","topic":"note","value":"The previous archive check passed."}
+      ]
+    }
+  ]
+}
