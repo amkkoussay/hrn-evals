@@ -1,0 +1,93 @@
+package platform
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"maps"
+	"os"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// TestScopedReplay is copied into the pinned HRN server test package in a scratch directory.
+func TestScopedReplay(t *testing.T) {
+	var questions map[string]struct {
+		Query    string
+		Passages map[string]string
+	}
+	raw, err := os.ReadFile("scoped.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &questions); err != nil || len(questions) == 0 {
+		t.Fatal("expected the scoped replay export")
+	}
+	t.Setenv("HRN_TEST_DATABASE_URL", "postgres://postgres@/postgres?host=/tmp/replay-db&sslmode=disable")
+	store := testStore(t)
+	ctx := t.Context()
+	results := make(map[string][]string)
+	for _, id := range slices.Sorted(maps.Keys(questions)) {
+		q := questions[id]
+		project, _ := testProject(t, store)
+		other, _, err := store.CreateProject(ctx, Project{
+			TenantID: project.TenantID, Name: "other", RepositoryURL: "https://example.invalid/other.git",
+			BaseRef: fixtureRef, Backend: project.Backend,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		input := knowledgeFixture(project)
+		input.Entries = nil
+		for i, source := range slices.Sorted(maps.Keys(q.Passages)) {
+			input.Entries = append(input.Entries, KnowledgeEntry{
+				Key: fmt.Sprintf("p%04d", i), Source: source, Content: q.Passages[source], Evidence: "synthetic passage",
+			})
+		}
+		version, err := store.ImportKnowledge(ctx, input)
+		if err != nil {
+			t.Fatal(err)
+		}
+		request := KnowledgeSearch{KnowledgeScope: input.KnowledgeScope, Query: q.Query, VersionID: version}
+		foreign, old := input, input
+		foreign.ProjectID = other.ID
+		old.Revision = strings.Repeat("b", 40)
+		for _, control := range []KnowledgeImport{foreign, old} {
+			control.Entries = []KnowledgeEntry{{Key: "control", Source: "excluded", Content: q.Query, Evidence: "synthetic control"}}
+			bad := request
+			bad.VersionID, err = store.ImportKnowledge(ctx, control)
+			if err != nil {
+				t.Fatal(err)
+			}
+			packet, err := store.SearchKnowledge(ctx, bad)
+			if !errors.Is(err, ErrNotFound) || len(packet.Entries) != 0 || packet.Text != "" {
+				t.Fatalf("%s: excluded version was not rejected", id)
+			}
+		}
+		packet, err := store.SearchKnowledge(ctx, request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := KnowledgeValidatePacket(packet, version, q.Query); err != nil {
+			t.Fatal(err)
+		}
+		results[id] = []string{}
+		for _, entry := range packet.Entries {
+			want, ok := q.Passages[entry.Source]
+			if !ok || entry.Excerpt || entry.Content != want {
+				t.Fatalf("%s: expected an exact scoped passage", id)
+			}
+			if len(results[id]) < 3 {
+				results[id] = append(results[id], entry.Source)
+			}
+		}
+	}
+	out, err := json.Marshal(results)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile("rankings.json", out, 0600); err != nil {
+		t.Fatal(err)
+	}
+}
