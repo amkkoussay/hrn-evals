@@ -1,0 +1,70 @@
+{
+  "t01": {
+    "outcome": "completed",
+    "useful": {
+      "kiln/r3/core.py": "The ramp function switches modes at the target temperature.",
+      "kiln/r3/test_core.py": "The hold example verifies the first interval after reaching the target."
+    }
+  },
+  "t02": {
+    "outcome": "canceled",
+    "useful": {}
+  },
+  "t03": {
+    "outcome": "completed",
+    "useful": {}
+  },
+  "t04": {
+    "outcome": "completed",
+    "useful": {
+      "pond/r5/meter.py": "The depth conversion subtracts the drop from the calibrated height."
+    }
+  },
+  "t05": {
+    "outcome": "completed",
+    "useful": {
+      "pond/r5/alarm.py": "The alarm condition checks for depth strictly below the threshold.",
+      "pond/r5/test_alarm.py": "The equality case expects silence."
+    }
+  },
+  "t06": {
+    "outcome": "completed",
+    "useful": {
+      "pond/r5/core.py": "The level estimator applies an angle correction to the measured depth."
+    }
+  },
+  "t07": {
+    "outcome": "completed",
+    "useful": {
+      "press/r3/core.py": "The outer sheet pairs the last page with the first.",
+      "press/r3/test_core.py": "The eight-page fixture puts pages two and seven on the reverse."
+    }
+  },
+  "t08": {
+    "outcome": "completed",
+    "useful": {
+      "press/r3/trim.py": "The crop routine extends each edge by three millimeters."
+    }
+  },
+  "t09": {
+    "outcome": "completed",
+    "useful": {}
+  },
+  "t10": {
+    "outcome": "completed",
+    "useful": {
+      "tram/r8/signs.py": "The sign formatter shortens names over eighteen characters."
+    }
+  },
+  "t11": {
+    "outcome": "completed",
+    "useful": {
+      "tram/r8/core.py": "The transfer calculation includes arrivals at the deadline.",
+      "tram/r8/test_core.py": "The connection at exactly five minutes is accepted."
+    }
+  },
+  "t12": {
+    "outcome": "canceled",
+    "useful": {}
+  }
+}
