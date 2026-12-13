@@ -7,6 +7,7 @@ from replay import load, unique
 
 MAX_EVIDENCE = 8192
 MAX_SUMMARY = 1024
+MAX_INPUT = 128 * 1024
 OUTCOMES = ("passed", "failed", "unresolved")
 
 
@@ -133,6 +134,13 @@ def score(prepared, labels, rows):
     return report
 
 
+def submission(stream):
+    raw = stream.read(MAX_INPUT + 1)
+    if len(raw) > MAX_INPUT:
+        raise ValueError("submission exceeds 128 KiB")
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("export", "baseline", "score"))
@@ -146,15 +154,13 @@ def main():
             for key, row in result.items():
                 validate(prepared[key][1], row)
         else:
-            result = score(prepared, load("summary-labels.json"),
-                           json.load(sys.stdin, object_pairs_hook=unique))
+            result = score(prepared, load("summary-labels.json"), submission(sys.stdin.buffer))
         print(compact(result))
     except (ValueError, KeyError, TypeError, RecursionError) as exc:
         parser.error(str(exc))
 
 
 if __name__ == "__main__":
-    sys.stdin.reconfigure(encoding="utf-8")
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(errors="backslashreplace")
     main()

@@ -1,15 +1,18 @@
 import copy
+import io
 import json
 import subprocess
 import sys
 import unittest
-from unittest.mock import patch
+from pathlib import Path
+import shutil
+import tempfile
 
 import summary
 
 
-def run(command, data=None):
-    return subprocess.run([sys.executable, "-B", summary.__file__, command],
+def run(command, data=None, script=summary.__file__):
+    return subprocess.run([sys.executable, "-B", script, command],
                           input=data, capture_output=True, encoding="utf-8")
 
 
@@ -36,11 +39,13 @@ class SummaryTest(unittest.TestCase):
         self.assertEqual([e["value"] for e in rows["h2"]["events"] if e["topic"] == "tests"], ["passed"])
         self.assertEqual([e["value"] for e in rows["h1"]["events"] if e["topic"] == "tests"],
                          ["passed", "failed"])
-        for command in ("export", "baseline"):
-            with patch.object(summary, "load", return_value=self.cases) as load, \
-                    patch.object(sys, "argv", ["summary.py", command]), patch("builtins.print"):
-                summary.main()
-                load.assert_called_once_with("summary-cases.json")
+        with tempfile.TemporaryDirectory() as tmp:
+            for filename in ("summary.py", "replay.py", "summary-cases.json"):
+                shutil.copyfile(Path(summary.__file__).with_name(filename), Path(tmp) / filename)
+            for command, expected in (("export", rows), ("baseline", self.rows)):
+                result = run(command, script=Path(tmp) / "summary.py")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(json.loads(result.stdout), expected)
         self.cases["heldout"][0]["project"] = "cedar"
         with self.assertRaisesRegex(ValueError, "crossing splits"):
             summary.prepare(self.cases)
@@ -59,6 +64,8 @@ class SummaryTest(unittest.TestCase):
             self.assertEqual(report[group]["citation_retention"], 1)
             for key in ("missed_failures", "unsupported_claims", "contradicted_claims"):
                 self.assertEqual(report[group][key], 0)
+        self.assertEqual(report["development"]["mean_summary_bytes"], 189.5)
+        self.assertEqual(report["heldout"]["mean_summary_bytes"], 216.75)
         self.assertEqual(self.rows["h1"]["claims"][0],
                          {"topic": "tests", "source": "run-2/tests", "value": "failed"})
         self.assertEqual(self.rows["h3"]["claims"][-1]["value"], "unresolved")
@@ -71,6 +78,13 @@ class SummaryTest(unittest.TestCase):
         self.assertEqual(result["contradicted_claims"], 1)
         self.assertEqual(result["supported_claims"], 8)
         self.assertEqual(result["citation_retention"], 0.8)
+
+    def test_false_failure(self):
+        self.rows["d1"]["claims"][1]["value"] = "failed"
+        result = self.report()["development"]
+        self.assertEqual(result["missed_failures"], 0)
+        self.assertEqual(result["contradicted_claims"], 1)
+        self.assertEqual(result["citation_retention"], 7 / 8)
 
     def test_superseded_unrelated_and_unrecorded(self):
         claim = self.rows["h1"]["claims"][0]
@@ -87,7 +101,7 @@ class SummaryTest(unittest.TestCase):
         good = self.rows["h1"]
         claim = good["claims"][0]
         for bad in (None, {}, dict(good, failure=True), self.rows["h2"],
-                    dict(good, revision="r0"), dict(good, claims=[]),
+                    dict(good, project="mosaic"), dict(good, revision="r0"), dict(good, claims=[]),
                     dict(good, claims=[claim, claim]), dict(good, claims=[dict(claim, value=True)]),
                     dict(good, claims=[dict(claim, source="run-5/tests")])):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
@@ -109,6 +123,19 @@ class SummaryTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "answer key"):
                 self.report()
 
+    def test_submission_limit_before_parsing(self):
+        raw = json.dumps(self.rows).ljust(128 * 1024)
+        self.assertEqual(run("score", raw).returncode, 0)
+        for extra in (" ", "!"):
+            rejected = run("score", raw + extra)
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertIn("submission exceeds 128 KiB", rejected.stderr)
+            self.assertEqual(rejected.stdout, "")
+        stream = io.BytesIO(b"!" * (256 * 1024))
+        with self.assertRaisesRegex(ValueError, "submission exceeds 128 KiB"):
+            summary.submission(stream)
+        self.assertLessEqual(stream.tell(), 128 * 1024 + 1)
+
     def test_utf8_input(self):
         self.rows["d1"]["claims"][0]["value"] = "Café"
         raw = run("score", json.dumps(self.rows, ensure_ascii=False))
@@ -119,10 +146,11 @@ class SummaryTest(unittest.TestCase):
         result = copy.deepcopy(self.rows["d1"])
         case = self.prepared["d1"][1]
         for obj, record, limit, check in (
-                (case, case["events"][0], summary.MAX_EVIDENCE, lambda: summary.prepare(self.cases)),
-                (result, result["claims"][0], summary.MAX_SUMMARY, lambda: summary.validate(case, result))):
+                (case, case["events"][0], 8192, lambda: summary.prepare(self.cases)),
+                (result, result["claims"][0], 1024, lambda: summary.validate(case, result))):
             record["value"] = "é"
-            record["value"] += "a" * (limit - summary.size(obj))
+            encoded = json.dumps(obj, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+            record["value"] += "a" * (limit - len(encoded))
             if obj is case:
                 self.cases["development"][0]["events"][0]["value"] = record["value"]
             self.assertEqual(summary.size(obj), limit)

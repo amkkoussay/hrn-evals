@@ -59,7 +59,7 @@
       "project": "mosaic",
       "revision": "r4",
       "events": [
-        {"project":"harbor","revision":"r8","source":"run-2/tests","topic":"tests","value":"failed"},
+        {"project":"harbor","revision":"r4","source":"run-2/tests","topic":"tests","value":"failed"},
         {"project":"mosaic","revision":"r4","source":"run-2/change","topic":"change","value":"Tile quantities round up."},
         {"project":"mosaic","revision":"r4","source":"run-2/tests","topic":"tests","value":"passed"},
         {"project":"mosaic","revision":"r4","source":"run-2/export","topic":"export","value":"passed"}

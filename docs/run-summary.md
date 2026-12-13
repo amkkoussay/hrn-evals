@@ -51,7 +51,8 @@ Use exactly these fields and at least one claim per case. Empty strings, duplica
 keys or topics, notes as claims, wrong scope and unknown sources invalidate the
 submission. Each exported case must fit in 8 KiB and each response in 1 KiB.
 Count the entire case value including citations in compact UTF-8 JSON, without
-ASCII escaping or the enclosing case ID.
+ASCII escaping or the enclosing case ID. The scorer also caps the entire
+UTF-8 submission at 128 KiB before parsing, including whitespace and escapes.
 
 ## Reading the result
 
