@@ -1,4 +1,4 @@
-"""Rank precomputed encoder vectors against a scoped passage export."""
+"""Rank precomputed encoder vectors against scoped passages or next-file tasks."""
 
 import argparse
 import hashlib
@@ -35,10 +35,15 @@ def checked_vector(encoder, key, case, ref, record):
 
 def spread(vectors):
     """Largest cosine distance at the ranking precision."""
+    if len(vectors) < 2:
+        return None
     return round(1 - min(semantic.cosine(a, b) for a, b in combinations(vectors, 2)), 12)
 
 
-def evaluate(inputs, artifact, minimum):
+def evaluate(inputs, artifact, minimum, *, file_budget=None):
+    files = file_budget is not None
+    if files and (type(file_budget) is not int or not 1 <= file_budget <= replay.K):
+        raise ValueError(f"file budget must be between 1 and {replay.K}")
     if not -1 <= minimum <= 1:
         raise ValueError("--min-cosine must be finite and between -1 and 1")
     check_keys(artifact, {"format", "encoder", "rows"}, "artifact")
@@ -55,43 +60,67 @@ def evaluate(inputs, artifact, minimum):
         raise ValueError("expected a positive integer for dimensions")
 
     rows = artifact["rows"]
-    check_keys(rows, inputs.keys(), "questions")
-    rankings, queries, passages = {}, {}, {}
+    check_keys(rows, inputs.keys(), "tasks" if files else "questions")
+    field = "files" if files else "passages"
+    rankings, queries, spreads = {}, {}, {}
     for key, case in inputs.items():
         row = rows[key]
-        check_keys(row, {"query", "passages"}, key)
-        check_keys(row["passages"], case["passages"].keys(), key)
-        ids = sorted(case["passages"])
+        check_keys(row, {"query", field}, key)
+        check_keys(row[field], case[field].keys(), key)
+        ids = sorted(case[field])
         batch = [checked_vector(encoder, key, case, None, row["query"])]
-        batch.extend(checked_vector(encoder, key, case, ref, row["passages"][ref]) for ref in ids)
+        batch.extend(checked_vector(encoder, key, case, ref, row[field][ref]) for ref in ids)
         vectors = semantic.unit_vectors(batch, len(ids) + 1, width, "encoder")
-        rankings[key] = semantic.rank_units(ids, vectors, minimum)
-        project = ids[0].partition("/")[0]
+        ranked = semantic.rank_units(ids, vectors, minimum)
+        if files:
+            project = case["project"]
+            rankings[key] = {"project": project, "revision": case["revision"], "files": ranked[:file_budget]}
+        else:
+            project = ids[0].partition("/")[0]
+            rankings[key] = ranked
         queries.setdefault(project, []).append(vectors[0])
-        passages[key] = spread(vectors[1:])
+        spreads[key] = spread(vectors[1:])
 
     query_spread = {name: spread(group) for name, group in queries.items()}
-    return {
+    report = {
         "format": FORMAT, "encoder": encoder, "min_cosine": minimum,
-        "query_spread": query_spread, "passage_spread": passages,
-        "collapsed": 0 in query_spread.values() or 0 in passages.values(),
+        "query_spread": query_spread,
+        "collapsed": 0 in query_spread.values() or 0 in spreads.values(),
         "rankings": rankings,
     }
+    if files:
+        report.update(budget=file_budget, file_spread=spreads)
+    else:
+        report["passage_spread"] = spreads
+    return report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", choices=["original", "projects"], default="original")
+    parser.add_argument("--dataset", choices=["original", "projects", "next-files"], default="original")
     parser.add_argument("--min-cosine", type=float, required=True, help="inclusive floor in [-1, 1]")
+    parser.add_argument("--budget", type=int, choices=range(1, replay.K + 1), help="maximum files per task")
+    parser.add_argument("--rankings-only", action="store_true", help="emit next-file scorer input unless collapsed")
     args = parser.parse_args()
     try:
-        cases = "projects.json" if args.dataset == "projects" else "cases.json"
-        inputs = replay.prepare(replay.load(cases))
+        if args.dataset == "next-files":
+            import next_files
+            inputs, _ = next_files.prepare(replay.load("next-files.json"))
+            budget = args.budget or replay.K
+        else:
+            if args.budget is not None or args.rankings_only:
+                parser.error("--budget and --rankings-only require --dataset next-files")
+            budget = None
+            cases = "projects.json" if args.dataset == "projects" else "cases.json"
+            inputs = replay.prepare(replay.load(cases))
         artifact = json.load(sys.stdin.buffer, object_pairs_hook=replay.unique)
-        report = evaluate(inputs, artifact, args.min_cosine)
+        report = evaluate(inputs, artifact, args.min_cosine, file_budget=budget)
+        if args.rankings_only and report["collapsed"]:
+            raise ValueError("collapsed representations, inspect the full report")
     except (ValueError, RecursionError, OSError) as exc:
         parser.error(str(exc))
-    print(json.dumps({"dataset": args.dataset, **report}, indent=2, sort_keys=True))
+    output = report["rankings"] if args.rankings_only else {"dataset": args.dataset, **report}
+    print(json.dumps(output, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
