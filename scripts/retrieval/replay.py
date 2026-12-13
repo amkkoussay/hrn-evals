@@ -14,7 +14,7 @@ def unique(pairs):
     result = {}
     for key, value in pairs:
         if key in result:
-            raise ValueError(f"duplicate key: {key}")
+            raise ValueError(f"duplicate key: {key!a}")
         result[key] = value
     return result
 

@@ -87,7 +87,7 @@ def main():
     try:
         cases = "projects.json" if args.dataset == "projects" else "cases.json"
         inputs = replay.prepare(replay.load(cases))
-        artifact = json.load(sys.stdin, object_pairs_hook=replay.unique)
+        artifact = json.load(sys.stdin.buffer, object_pairs_hook=replay.unique)
         report = evaluate(inputs, artifact, args.min_cosine)
     except (ValueError, RecursionError, OSError) as exc:
         parser.error(str(exc))

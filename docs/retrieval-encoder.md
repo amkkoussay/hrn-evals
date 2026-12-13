@@ -2,7 +2,7 @@
 
 Use the [original](retrieval.md) or [six-project](retrieval-projects.md) export to compare
 a candidate such as a trained Text-JEPA context encoder, Nomic or Qwen. The evaluator
-reads plain JSON. It never imports a candidate, loads a checkpoint or starts inference.
+reads plain JSON. It never imports a candidate or loads a checkpoint.
 Only the scorer needs labels.
 
 ## Preparing an exchange
@@ -24,8 +24,20 @@ The `scoped-vectors-v1` object has exactly `format`, `encoder` and `rows`. The e
 metadata applies to every vector. Supply a model name, immutable revision, pooling
 method and preprocessing as nonblank printable strings. Include tokenizer, truncation,
 prefixes and normalization where applicable. Supply one positive integer `dimensions`.
-Use a separate exchange per configuration. Each vector is a nonzero array of that many
-finite numbers. Use JSON numbers representable as finite Python floats.
+For example, the pinned bridge uses this `metadata.json`.
+
+```json
+{
+  "name": "sentence-transformers/all-MiniLM-L6-v2",
+  "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "pooling": "masked mean, L2",
+  "preprocessing": "bridge a288aa660fcb08d8611cabfb13d7e0ba84e3ad14 tokenizer 256",
+  "dimensions": 384
+}
+```
+
+Use a separate UTF-8 JSON exchange per configuration. Each vector is a nonzero array of that
+many finite numbers. Use JSON numbers representable as finite Python floats.
 
 The following example packages existing vectors. In a separate working directory put
 `scoped.json`, `vectors.json` (same shape and IDs as the export with every text replaced

@@ -1,5 +1,6 @@
 from copy import deepcopy
 import json
+import os
 import subprocess
 import sys
 import unittest
@@ -13,8 +14,8 @@ META = {"name": "test", "revision": "v1", "pooling": "mean",
         "preprocessing": "none", "dimensions": 2}
 
 
-def artifact(inputs, width=2):
-    meta = dict(META, dimensions=width)
+def artifact(inputs, width=2, name="test"):
+    meta = dict(META, dimensions=width, name=name)
     rows = {}
     for i, (key, case) in enumerate(inputs.items()):
         def record(ref, xy):
@@ -51,6 +52,32 @@ class EncoderTest(unittest.TestCase):
         self.assertEqual(rank(0.600001), ["atlas/r4/ops:1", "atlas/r4/ops:2"])
         self.assertEqual(rank(1), ["atlas/r4/ops:1"])
         self.assertEqual(encoder.evaluate(self.inputs, self.data, 1)["rankings"]["a2"], [])
+
+    def test_twelve_decimal_boundary(self):
+        passages = self.data["rows"]["a1"]["passages"]
+        for ref, delta in (("atlas/r4/exports:1", 9e-7), ("atlas/r4/exports:2", 1.1e-6)):
+            passages[ref] = encoder.bind(META, "a1", self.inputs["a1"], ref, [1, delta])
+        ranked = encoder.evaluate(self.inputs, self.data, 1)["rankings"]
+        self.assertEqual(ranked["a1"], ["atlas/r4/exports:1", "atlas/r4/ops:1"])
+
+    def test_cli_utf8_metadata_on_legacy_console(self):
+        data = artifact(self.inputs, name="café")
+        args = ["--min-cosine", "0.7"]
+        expected = run(json.dumps(data), *args)
+        self.assertEqual(expected.returncode, 0, expected.stderr)
+        result = subprocess.run([sys.executable, "-B", encoder.__file__, *args],
+                                input=json.dumps(data, ensure_ascii=False).encode("utf-8"),
+                                env=dict(os.environ, PYTHONIOENCODING="cp1252"), capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), json.loads(expected.stdout))
+
+    def test_duplicate_key_cannot_control_terminal(self):
+        bad = r'{"\u001b":1,"\u001b":2}'
+        result = run(bad, "--min-cosine", "0")
+        self.assertEqual(result.returncode, 2)
+        self.assertNotIn("\x1b", result.stderr)
+        self.assertIn("duplicate key", result.stderr)
+        self.assertEqual(result.stdout, "")
 
     def test_both_datasets_bridge_parity_and_scoring(self):
         for dataset, cases, labels in (("original", "cases.json", "labels.json"),
@@ -158,8 +185,12 @@ class EncoderTest(unittest.TestCase):
     def test_cli_fails_without_partial_output(self):
         raw = json.dumps(self.data)
         args = ["--min-cosine", "0.7"]
+        last = self.data["rows"]["b6"]["passages"]
+        ref = list(last)[-1]
+        last[ref] = encoder.bind(META, "b6", self.inputs["b6"], ref, [0, 0])
         duplicate = raw.replace('"query":', '"query": {}, "query":', 1)
         for text, flags in [("broken", args), (duplicate, args), (raw, []),
+                            (json.dumps(self.data), args),
                             (raw, [*args, "--dataset", "projects"]),
                             *((raw, ["--min-cosine", floor]) for floor in ("nan", "inf", "1.1", "-2")),
                             *((raw.replace("1e+308", value, 1), args) for value in ("NaN", "1e999"))]:
