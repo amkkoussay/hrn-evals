@@ -1,0 +1,248 @@
+{
+  "cedar": {
+    "split": "development",
+    "revision": "r6",
+    "allowed": [
+      "lending",
+      "holds",
+      "returns"
+    ],
+    "documents": {
+      "r5": {
+        "holds": ["The pickup shelf keeps reserved titles for 12 hours."]
+      },
+      "r6": {
+        "lending": [
+          "A reader can check out 8 printed books at once.",
+          "The digital lending limit is 3 books per reader.",
+          "A printed book loan lasts 21 days."
+        ],
+        "holds": [
+          "An available title stays on the pickup shelf for 36 hours.",
+          "A reader can have 6 pending reservations.",
+          "The reservation queue orders readers by request time."
+        ],
+        "returns": ["Return bins are emptied every morning.", "A damaged book goes to the repair desk."],
+        "restricted": ["The home delivery fee is 4 credits."]
+      },
+      "r7": {
+        "addendum": ["Staff can renew a printed loan twice."]
+      }
+    },
+    "queries": {
+      "c1": "What does home delivery cost?",
+      "c2": "How many printed books can a reader check out at once?",
+      "c3": "What is the cap on physical volumes borrowed simultaneously?",
+      "c4": "Where does a damaged book go?",
+      "c5": "When is a reserved copy released if nobody collects it?",
+      "c6": "Which languages are offered for author talks?",
+      "c7": "How many renewals can staff grant on a printed loan?",
+      "c8": "How long does an available title stay on the pickup shelf?"
+    }
+  },
+  "fresco": {
+    "split": "development",
+    "revision": "r3",
+    "allowed": [
+      "canvas",
+      "render",
+      "gallery"
+    ],
+    "documents": {
+      "r2": {
+        "render": ["Gallery renders use a 1920 pixel long edge."]
+      },
+      "r3": {
+        "canvas": [
+          "A canvas can contain up to 24 visible layers.",
+          "The undo stack stores 80 edits.",
+          "Hidden layers do not count against the visible layer limit."
+        ],
+        "render": [
+          "Draft renders use a 960 pixel long edge.",
+          "The long edge for a gallery render is 2560 pixels.",
+          "The renderer uses a transparent background for drafts."
+        ],
+        "gallery": ["Public links display a watermarked preview.", "Revoking a gallery link also clears its preview."],
+        "restricted": ["The studio plan permits 12 guest artists."]
+      },
+      "r4": {
+        "addendum": ["The undo stack is cleared after 24 hours."]
+      }
+    },
+    "queries": {
+      "f1": "What happens to the preview when I revoke a gallery link?",
+      "f2": "How long do edits remain in the undo stack?",
+      "f3": "What is the long edge for a gallery render?",
+      "f4": "How many guests does the studio plan allow?",
+      "f5": "How many edits does the undo stack store?",
+      "f6": "How far back can I reverse changes by count?",
+      "f7": "How many pixels across is the longest side of the exhibition image?",
+      "f8": "Which printer brands support borderless output?"
+    }
+  },
+  "harbor": {
+    "split": "heldout",
+    "revision": "r8",
+    "allowed": [
+      "pier",
+      "cargo",
+      "signals"
+    ],
+    "documents": {
+      "r7": {
+        "cargo": ["Unclaimed freight moves to shed B after 9 days."]
+      },
+      "r8": {
+        "pier": [
+          "The western pier admits boats up to 17 metres long.",
+          "The eastern pier admits boats up to 29 metres long.",
+          "The western pier closes at sunset."
+        ],
+        "cargo": [
+          "Unclaimed freight moves to shed C after 5 days.",
+          "Perishable freight moves to cold storage on arrival.",
+          "The warehouse opens at 06:00."
+        ],
+        "signals": ["A blue pennant means the channel is clear.", "A yellow pennant suspends departures."],
+        "restricted": ["Overnight berthing costs 11 credits."]
+      },
+      "r9": {
+        "addendum": ["Yellow pennants are lowered after a 20 minute inspection."]
+      }
+    },
+    "queries": {
+      "h1": "How long is the inspection before a yellow pennant comes down?",
+      "h2": "What boat length is the limit at the eastern pier?",
+      "h3": "Which building receives cargo nobody collected after five days?",
+      "h4": "Where does unclaimed freight go after 5 days?",
+      "h5": "What is the price for overnight berthing?",
+      "h6": "Where can a passenger buy a ferry ticket?",
+      "h7": "What does a yellow pennant mean?",
+      "h8": "How long can a vessel be to moor on the east side?"
+    }
+  },
+  "mosaic": {
+    "split": "heldout",
+    "revision": "r4",
+    "allowed": [
+      "layout",
+      "delivery",
+      "colors"
+    ],
+    "documents": {
+      "r3": {
+        "delivery": ["Sample boxes ship on Mondays."]
+      },
+      "r4": {
+        "layout": [
+          "A wall design allows up to 48 tile patterns.",
+          "A floor design allows up to 16 tile patterns.",
+          "Only whole tiles count toward the area estimate."
+        ],
+        "delivery": [
+          "Sample boxes ship on Tuesdays.",
+          "Bulk orders ship on Fridays.",
+          "The courier accepts a maximum of 6 boxes per delivery."
+        ],
+        "colors": ["The preview uses the daylight palette by default.", "Night mode uses the tungsten palette."],
+        "restricted": ["A replacement tile costs 7 credits."]
+      },
+      "r5": {
+        "addendum": ["The daylight palette has 28 colors."]
+      }
+    },
+    "queries": {
+      "m1": "How many colors are in the daylight palette?",
+      "m2": "How many patterns are allowed in a floor design?",
+      "m3": "What does one replacement tile cost?",
+      "m4": "On which weekday are trial packs dispatched?",
+      "m5": "When do sample boxes ship?",
+      "m6": "What is the upper bound on distinct motifs for flooring?",
+      "m7": "Which palette does night mode use?",
+      "m8": "Who installs the finished mural?"
+    }
+  },
+  "pollen": {
+    "split": "heldout",
+    "revision": "r5",
+    "allowed": [
+      "nursery",
+      "packing",
+      "sensors"
+    ],
+    "documents": {
+      "r4": {
+        "packing": ["Small cartons hold 10 seedlings."]
+      },
+      "r5": {
+        "nursery": [
+          "Orchid trays stay in the shade house for 13 days.",
+          "Fern trays stay in the shade house for 4 days.",
+          "Shade cloth is replaced every spring."
+        ],
+        "packing": [
+          "A large carton holds 60 seedlings.",
+          "A small carton holds 18 seedlings.",
+          "Every carton carries a batch code."
+        ],
+        "sensors": ["The greenhouse sensor samples humidity every 7 minutes.", "The outdoor sensor samples humidity every 25 minutes."],
+        "restricted": ["Wholesale orders require a deposit of 30 percent."]
+      },
+      "r6": {
+        "addendum": ["Batch codes contain 9 characters."]
+      }
+    },
+    "queries": {
+      "p1": "What interval separates moisture readings under glass?",
+      "p2": "How much deposit is required for wholesale orders?",
+      "p3": "How many seedlings fit in a small carton?",
+      "p4": "How long do fern trays stay in the shade house?",
+      "p5": "How many characters are in a batch code?",
+      "p6": "How often is humidity sampled in the greenhouse?",
+      "p7": "Which regions permit seed imports?",
+      "p8": "What is the capacity of the smaller box for young plants?"
+    }
+  },
+  "relay": {
+    "split": "heldout",
+    "revision": "r7",
+    "allowed": [
+      "recording",
+      "mix",
+      "archive"
+    ],
+    "documents": {
+      "r6": {
+        "mix": ["The mixer reserves channel 4 for remote guests."]
+      },
+      "r7": {
+        "recording": [
+          "Spoken interviews use a 48 kHz sample rate.",
+          "Field music uses a 96 kHz sample rate.",
+          "The studio records interviews in mono."
+        ],
+        "mix": [
+          "The mixer reserves channel 2 for the presenter.",
+          "The mixer reserves channel 6 for remote guests.",
+          "A red lamp indicates clipping."
+        ],
+        "archive": ["Finished episodes move to the vault after 45 days.", "Unedited recordings move to the vault after 10 days."],
+        "restricted": ["An annual license includes 14 live events."]
+      },
+      "r8": {
+        "addendum": ["The vault stores recordings for 8 years."]
+      }
+    },
+    "queries": {
+      "r1": "Who translates the show notes?",
+      "r2": "When do finished episodes move to the vault?",
+      "r3": "How many days pass before a completed show enters long-term storage?",
+      "r4": "Which mixing channel is set aside for speakers joining by phone?",
+      "r5": "How many live events does an annual license include?",
+      "r6": "How many years are recordings kept in the vault?",
+      "r7": "What sample rate is used for field music?",
+      "r8": "Which channel does the mixer reserve for remote guests?"
+    }
+  }
+}
