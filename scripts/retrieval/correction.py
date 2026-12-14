@@ -68,11 +68,13 @@ def score(exported, labels, rows):
     for cutoff, case in exported.items():
         expected_source, expected_value = labels[cutoff]
         row = rows[cutoff]
-        visible = {r["source"] for r in case["records"]}
+        visible_topics = {r["source"]: r["topic"] for r in case["records"]}
         rejected = (not isinstance(row, dict)
                     or set(row) != {"topic", "source", "value"}
-                    or row.get("source") not in visible)
+                    or not isinstance(row["source"], str)
+                    or row["source"] not in visible_topics)
         supported = (not rejected and row["source"] == expected_source
+                     and row["topic"] == visible_topics[row["source"]]
                      and row["value"] == expected_value)
         report[cutoff] = {"supported": int(supported),
                           "required": 1,

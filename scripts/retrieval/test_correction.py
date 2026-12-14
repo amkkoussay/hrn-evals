@@ -54,6 +54,16 @@ class CorrectionReplayTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertEqual(json.loads(result.stdout)["tuesday"]["supported"], 0)
 
+    def test_wrong_topic_with_right_citation_and_value_gets_zero(self):
+        for row in self.rows.values():
+            row["topic"] = "budget"
+        report = correction.score(self.exported, self.labels, self.rows)
+        self.assertEqual(report["tuesday"],
+                         {"supported": 0, "required": 1, "rejected": 0})
+        self.assertEqual(report["thursday"],
+                         {"supported": 0, "required": 1, "rejected": 0})
+        self.assertEqual(report["supported"], 0)
+
     def test_export_and_baseline_need_no_answer_key(self):
         with tempfile.TemporaryDirectory() as tmp:
             for filename in ("correction.py", "correction-cases.json"):
