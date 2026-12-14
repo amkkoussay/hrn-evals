@@ -1,0 +1,1 @@
+{"cutoffs":["tuesday","thursday"],"question":"What deadline was in effect on Tuesday?","question_day":"tuesday","records":[{"effective_day":"tuesday","recorded_day":"tuesday","source":"tuesday/deadline","topic":"deadline","value":"June 12"},{"effective_day":"tuesday","recorded_day":"thursday","source":"thursday/deadline-correction","topic":"deadline","value":"June 15"}]}

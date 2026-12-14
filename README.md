@@ -69,6 +69,13 @@ The [offline brief check](docs/brief.md) grades a fictional project's status,
 failure and proposed next step against cited evidence, with or without a code
 index. Run `go test -count=1 -run '^TestBrief' ./scripts/` to replay the cases.
 
+## Late correction replay
+
+The [offline correction replay](docs/correction-replay.md) asks the same
+question about Tuesday before and after a Thursday correction takes effect
+retroactively, and gives no credit for citing evidence that was not yet
+recorded. Run `python -B scripts/retrieval/correction.py baseline | python -B scripts/retrieval/correction.py score`.
+
 ## Text stream comparison
 
 `scripts/stream-eval.sh` compares classification of the same 40 synthetic support messages
